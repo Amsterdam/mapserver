@@ -8,8 +8,8 @@ repos:
     hooks:
       - id: validate-maps
         name: validate maps
-        entry: mappyfile validate
-        language: python
+        entry: uv run --project tools --locked mappyfile validate
+        language: system
         types: [ map ]
         pass_filenames: true
         args:
@@ -19,18 +19,16 @@ repos:
     hooks:
       - id: check_ows_onlineresource_url
         name: check ows_onlineresource url
-        entry: python3 tools/check_ows_onlineresource_url.py
-        language: python
-        additional_dependencies: [mappyfile]
+        entry: uv run --project tools --locked python tools/check_ows_onlineresource_url.py
+        language: system
         types: [ map ]
         pass_filenames: true
   - repo: local
     hooks:
       - id: format-maps
         name: check mapfile formatting
-        entry: python3 tools/check_map_formatting.py
-        language: python
-        additional_dependencies: [mappyfile]
+        entry: uv run --project tools --locked python tools/check_map_formatting.py
+        language: system
         types: [ map ]
         pass_filenames: true
   - repo: https://github.com/pre-commit/pre-commit-hooks
