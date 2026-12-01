@@ -17,4 +17,4 @@ RUN chown -R 999:999 /app
 EXPOSE 8000
 
 USER proxy
-ENTRYPOINT ["/bin/sh", "-c", "/usr/local/bin/supervisord -n"]
+ENTRYPOINT ["/app/.venv/bin/supervisord", "-n"]
