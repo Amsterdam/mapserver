@@ -19,9 +19,13 @@ RUN echo "Using MAP_URL=$MAP_URL LEGEND_URL=$LEGEND_URL"
 RUN : "${MAP_URL:?build arg EXTRA_ARG1 (public map address) not set}" \
     && : "${LEGEND_URL:?build arg EXTRA_ARG2 (legend address) not set}"
 
+# ca-certificates is listed explicitly: GDAL needs the CA bundle for HTTPS
+# data (/vsicurl/, /vsiaz/). curl and wget only recommend it, so
+# --no-install-recommends would skip it.
 RUN apt-get update -y \
     && apt-get install -y --no-install-recommends \
     apache2 \
+    ca-certificates \
     cgi-mapserver \
     curl \
     gdal-bin \
