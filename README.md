@@ -14,20 +14,24 @@ MapServer-configuratie voor map.data.amsterdam.nl.
   * het pad aan waar je je Database DIR neer wil zetten
   * het wachtwoord om je database te verbinden
 * Start de database: ``docker-compose up -d database``.
-* Vul de gewenste tabellen in de database, die woont op localhost, poort 5403. 
+* Vul de gewenste tabellen in de database, die woont op localhost, poort 5465.
 * Bouw Docker image met MapServer: ``docker-compose build public``.
 * Start de map met: ``docker-compose up -d public``.
 * Vervang het password in ``dataservices.inc`` naar ``insecure``
 
+De overige hostpoorten zijn `8065` (proxy), `8066` (publicdummy), `8067`
+(public), `8068` (private) en `8069` (topografie). Bouw de MapServer-images
+opnieuw na een poortwijziging, zodat de geadverteerde kaart-URL's ook wijzigen.
+
 
 Test nu of MapServer werkt:
 
-    curl --head http://localhost:8383/maps/index.json
+    curl --head http://localhost:8067/maps/index.json
 
 Als dit geen foutmelding geeft, dan kunnen kaarten nu benaderd worden als WFS
 of WMS, via bijv. [QGIS](https://qgis.org). De kaarten hebben URL's zoals
 
-    http://localhost:8383/maps/meetbouten?service=WMS&request=GetCapabilities
+    http://localhost:8067/maps/meetbouten?service=WMS&request=GetCapabilities
 
 
 
