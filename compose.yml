@@ -6,7 +6,7 @@ services:
       context: .
       dockerfile: Dockerfile.database
     ports:
-      - "5403:5432"
+      - "5465:5432"
     environment:
       - POSTGRES_PASSWORD=insecure
       - POSTGRES_DB=postgres
@@ -20,7 +20,7 @@ services:
       context: jwtproxy
       dockerfile: Dockerfile.dev
     ports:
-      - 9191:8000
+      - 8065:8000
     environment:
       PRIVATE_PROXY_URL: http://private:8080
       PUBLIC_PROXY_URL: http://public:8080
@@ -34,7 +34,7 @@ services:
   publicdummy:
     image: python:3.13-slim-bullseye
     ports:
-      - 8000:8000
+      - 8066:8000
     command: python3 -m http.server 8000
 
   public:
@@ -43,11 +43,11 @@ services:
       # The Dockerfiles bake the advertised WMS address into the mapfiles at
       # build time (MAP_URL_REPLACE). Rebuild after changing a port.
       args:
-        EXTRA_ARG1: http://localhost:8383
-        EXTRA_ARG2: http://localhost:8383
+        EXTRA_ARG1: http://localhost:8067
+        EXTRA_ARG2: http://localhost:8067
     image: mapserver/public
     ports:
-      - "8383:8080"
+      - "8067:8080"
     environment:
       # Used by apache to allow complete access for local dev
       LOCAL: "true"
@@ -68,12 +68,12 @@ services:
       dockerfile: Dockerfile.private
       args:
         BASE_IMAGE: mapserver/public
-        EXTRA_ARG1: http://localhost:8384
-        EXTRA_ARG2: http://localhost:8384
+        EXTRA_ARG1: http://localhost:8068
+        EXTRA_ARG2: http://localhost:8068
     depends_on:
       - public
     ports:
-      - "8384:8080"
+      - "8068:8080"
     environment:
       # Used by apache to allow complete access for local dev
       LOCAL: "true"
@@ -94,12 +94,12 @@ services:
       dockerfile: Dockerfile.topografie
       args:
         BASE_IMAGE: mapserver/public
-        EXTRA_ARG1: http://localhost:8385
-        EXTRA_ARG2: http://localhost:8385
+        EXTRA_ARG1: http://localhost:8069
+        EXTRA_ARG2: http://localhost:8069
     depends_on:
       - public
     ports:
-      - "8385:8080"
+      - "8069:8080"
     environment:
       # Used by apache to allow complete access for local dev
       LOCAL: "true"
