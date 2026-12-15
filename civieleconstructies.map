@@ -1,24 +1,28 @@
 MAP
   NAME                      "civiele_constructies"
   INCLUDE                   "header.inc"
+
   WEB
     METADATA
       "team" "MOBI"
       "ows_title"           "Civiele Constructies"
       "ows_abstract"        "Deze dataset bevat tabellen over civiele constructies en het onderhoud daaraan. Het gaat hier enerzijds om de paspoort- en decompositiegegevens uit GISIB. GISIB is het centrale asset managementsysteem van gemeente Amsterdam. De opgenomen civiele constructies zijn: damwanden, kademuren, beschooiingen, vaste bruggen, beweegbare bruggen, sluizen en viaducten. Anderzijds vind je hier inspectietabellen met data uit iAsset. iAsset is het uitvoeringssysteem voor beheer aan civiele constructies. Inspectietabellen bevatten data van van onderhoud, schouwen en losse opdrachten. Deze zijn dimensioneel gemodelleerd. Let op, de inspectiedata komt uit het beheersysteem iAsset en kan dus afwijken van GISIB."
       "ows_onlineresource"  "MAP_URL_REPLACE/maps/civieleconstructies"
-
     END
   END
 
   #==============================================================================================
+  # VASTE BRUGGEN
+  #==============================================================================================
 
   LAYER
-    NAME                    "vaste_brug"
+    NAME                    "vaste_brug_zonder_naam"
     GROUP                   "civiele_constructies"
     INCLUDE                 "connection/dataservices.inc"
     DATA                    "geometrie FROM (
-            SELECT id, ST_PointOnSurface(geometrie) as geometrie from civieleconstructies_brug_vast_v1
+            SELECT id, objectnaam, ST_PointOnSurface(geometrie) as geometrie
+            FROM civieleconstructies_brug_vast_v1
+            WHERE NULLIF(TRIM(objectnaam), '') IS NULL
             )
             AS sub USING srid=28992 USING UNIQUE id"
     TYPE                    POINT
@@ -28,8 +32,8 @@ MAP
     END
 
     METADATA
-      "ows_title"           "Vaste Brug"
-      "ows_abstract"        "Het object wordt gebruikt als, of heeft als onderdeel, een verbinding die een afstand tussen twee punten oversteekt. Let op: De tabel staat momenteel op 'freeze', wat betekent dat deze niet meer wordt bijgewerkt; de laatste update is uitgevoerd in december 2025 in het beheersysteem GISIB."
+      "ows_title"           "Vaste Brug (zonder naam)"
+      "ows_abstract"        "Vaste bruggen zonder objectnaam. Het object wordt gebruikt als, of heeft als onderdeel, een verbinding die een afstand tussen twee punten oversteekt. Let op: De tabel staat momenteel op 'freeze', wat betekent dat deze niet meer wordt bijgewerkt; de laatste update is uitgevoerd in december 2025 in het beheersysteem GISIB."
       "wms_group_title"     "Civiele Constructies"
       "gml_featureid"       "id"
       "gml_geometries"      "geometry"
@@ -40,36 +44,43 @@ MAP
     END
 
     CLASS
-      NAME                  "vaste_brug"
-      TITLE                 "Vaste Brug"
+      NAME                  "vaste_brug_zonder_naam"
+      TITLE                 "Vaste Brug (zonder naam)"
+      # 1e style: oranje cirkel rond het icoon
       STYLE
         SYMBOL              "stip"
-        COLOR               "#0066ff"
+        OUTLINECOLOR        "#ff8c00"
+        OUTLINEWIDTH        2
+        SIZE                18
+      END
+      # 2e style: het icoon zelf
+      STYLE
+        SYMBOL              "vaste_bruggen"
         SIZE                14
-        OUTLINECOLOR        "#ffffff"
-        WIDTH               1.5
       END
     END
   END
 
   LAYER
-    NAME                    "beweegbare_brug"
+    NAME                    "vaste_brug_met_naam"
     GROUP                   "civiele_constructies"
     INCLUDE                 "connection/dataservices.inc"
     DATA                    "geometrie FROM (
-            SELECT id, type, ST_PointOnSurface(geometrie) as geometrie from civieleconstructies_brug_v1
+            SELECT id, objectnaam, ST_PointOnSurface(geometrie) as geometrie
+            FROM civieleconstructies_brug_vast_v1
+            WHERE NULLIF(TRIM(objectnaam), '') IS NOT NULL
             )
             AS sub USING srid=28992 USING UNIQUE id"
-    FILTER                  ([type] = 'Beweegbare brug')   
     TYPE                    POINT
     TEMPLATE                "empty"
+    LABELITEM               "objectnaam"
     PROJECTION
       "init=epsg:28992"
     END
 
     METADATA
-      "ows_title"           "Beweegbare Brug"
-      "ows_abstract"        "Het object wordt gebruikt als, of heeft als onderdeel, een verbinding die een afstand tussen twee punten oversteekt. Let op: De tabel staat momenteel op 'freeze', wat betekent dat deze niet meer wordt bijgewerkt; de laatste update is uitgevoerd in december 2025 in het beheersysteem GISIB."
+      "ows_title"           "Vaste Brug (met naam)"
+      "ows_abstract"        "Vaste bruggen met objectnaam. Het object wordt gebruikt als, of heeft als onderdeel, een verbinding die een afstand tussen twee punten oversteekt. Let op: De tabel staat momenteel op 'freeze', wat betekent dat deze niet meer wordt bijgewerkt; de laatste update is uitgevoerd in december 2025 in het beheersysteem GISIB."
       "wms_group_title"     "Civiele Constructies"
       "gml_featureid"       "id"
       "gml_geometries"      "geometry"
@@ -80,14 +91,123 @@ MAP
     END
 
     CLASS
-      NAME                  "beweegbare_brug"
-      TITLE                 "Beweegbare Brug"
+      NAME                  "vaste_brug_met_naam"
+      TITLE                 "Vaste Brug (met naam)"
+      STYLE
+        SYMBOL              "vaste_bruggen"
+        SIZE                14
+      END
+      LABEL
+        MAXSCALEDENOM       5000
+        COLOR               "#000000"
+        FONT                "Ubuntu-M"
+        TYPE                truetype
+        SIZE                10
+        POSITION            AUTO
+        PARTIALS            FALSE
+        OUTLINECOLOR        "#ffffff"
+        MINDISTANCE         100
+        BUFFER              1
+      END
+    END
+  END
+
+  #==============================================================================================
+  # BEWEEGBARE BRUGGEN
+  #==============================================================================================
+
+  LAYER
+    NAME                    "beweegbare_brug_zonder_naam"
+    GROUP                   "civiele_constructies"
+    INCLUDE                 "connection/dataservices.inc"
+    DATA                    "geometrie FROM (
+            SELECT id, objectnaam, ST_PointOnSurface(geometrie) as geometrie
+            FROM civieleconstructies_brug_beweegbaar_v1
+            WHERE NULLIF(TRIM(objectnaam), '') IS NULL
+            )
+            AS sub USING srid=28992 USING UNIQUE id"
+    TYPE                    POINT
+    TEMPLATE                "empty"
+    PROJECTION
+      "init=epsg:28992"
+    END
+
+    METADATA
+      "ows_title"           "Beweegbare Brug (zonder naam)"
+      "ows_abstract"        "Beweegbare bruggen zonder objectnaam. Het object wordt gebruikt als, of heeft als onderdeel, een verbinding die een afstand tussen twee punten oversteekt. Let op: De tabel staat momenteel op 'freeze', wat betekent dat deze niet meer wordt bijgewerkt; de laatste update is uitgevoerd in december 2025 in het beheersysteem GISIB."
+      "wms_group_title"     "Civiele Constructies"
+      "gml_featureid"       "id"
+      "gml_geometries"      "geometry"
+      "gml_geometry_type"   "multipolygon"
+      "gml_include_items"   "all"
+      "gml_types"           "auto"
+      "wms_include_items"   "all"
+    END
+
+    CLASS
+      NAME                  "beweegbare_brug_zonder_naam"
+      TITLE                 "Beweegbare Brug (zonder naam)"
+      # 1e style: oranje cirkel rond het icoon
       STYLE
         SYMBOL              "stip"
-        COLOR               "#33cc33"
+        OUTLINECOLOR        "#ff8c00"
+        OUTLINEWIDTH        2
+        SIZE                18
+      END
+      # 2e style: het icoon zelf
+      STYLE
+        SYMBOL              "beweegbare_bruggen"
         SIZE                14
+      END
+    END
+  END
+  LAYER
+    NAME                    "beweegbare_brug_met_naam"
+    GROUP                   "civiele_constructies"
+    INCLUDE                 "connection/dataservices.inc"
+    DATA                    "geometrie FROM (
+            SELECT id, objectnaam, ST_PointOnSurface(geometrie) as geometrie
+            FROM civieleconstructies_brug_beweegbaar_v1
+            WHERE NULLIF(TRIM(objectnaam), '') IS NOT NULL
+            )
+            AS sub USING srid=28992 USING UNIQUE id"
+    TYPE                    POINT
+    TEMPLATE                "empty"
+    LABELITEM               "objectnaam"
+    PROJECTION
+      "init=epsg:28992"
+    END
+
+    METADATA
+      "ows_title"           "Beweegbare Brug (met naam)"
+      "ows_abstract"        "Beweegbare bruggen met objectnaam. Het object wordt gebruikt als, of heeft als onderdeel, een verbinding die een afstand tussen twee punten oversteekt. Let op: De tabel staat momenteel op 'freeze', wat betekent dat deze niet meer wordt bijgewerkt; de laatste update is uitgevoerd in december 2025 in het beheersysteem GISIB."
+      "wms_group_title"     "Civiele Constructies"
+      "gml_featureid"       "id"
+      "gml_geometries"      "geometry"
+      "gml_geometry_type"   "multipolygon"
+      "gml_include_items"   "all"
+      "gml_types"           "auto"
+      "wms_include_items"   "all"
+    END
+
+    CLASS
+      NAME                  "beweegbare_brug_met_naam"
+      TITLE                 "Beweegbare Brug (met naam)"
+      STYLE
+        SYMBOL              "beweegbare_bruggen"
+        SIZE                14
+      END
+      LABEL
+        MAXSCALEDENOM       5000
+        COLOR               "#000000"
+        FONT                "Ubuntu-M"
+        TYPE                truetype
+        SIZE                10
+        POSITION            AUTO
+        PARTIALS            FALSE
         OUTLINECOLOR        "#ffffff"
-        WIDTH               1.5
+        MINDISTANCE         100
+        BUFFER              1
       END
     END
   END
