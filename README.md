@@ -14,6 +14,9 @@ MapServer-configuratie voor map.data.amsterdam.nl.
   * het pad aan waar je je Database DIR neer wil zetten
   * het wachtwoord om je database te verbinden
 * Start de database: ``docker-compose up -d database``.
+  De database draait op dezelfde PostgreSQL- en PostGIS-versie als de refdb.
+  Komt je data-map nog van een oudere versie, maak die dan eerst leeg; anders
+  start de database niet.
 * Vul de gewenste tabellen in de database, die woont op localhost, poort 5465.
 * Bouw Docker image met MapServer: ``docker-compose build public``.
 * Start de map met: ``docker-compose up -d public``.
