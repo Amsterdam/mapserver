@@ -1,5 +1,7 @@
 # Dockerfile for PostgreSQL in dev environment only.
+# Keep the PostgreSQL and PostGIS versions in line with the refdb
+# (2026-12: PostgreSQL 17, PostGIS 3.6).
 
-FROM postgis/postgis:14-3.5
+FROM postgis/postgis:17-3.6
 
 ADD docker/initdb.d/* /docker-entrypoint-initdb.d/
